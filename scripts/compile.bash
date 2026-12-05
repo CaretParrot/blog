@@ -5,6 +5,7 @@
 DEFAULT_BLOG_DIRECTORY="./blogs"
 blog_directory="${1:-$DEFAULT_BLOG_DIRECTORY}"
 BLOG_ENTRY_SCHEMA="./schemas/blog-entry.schema.json"
+BUFFER="./src/all-blogs-buffer.json"
 TARGET="./src/all-blogs.json"
 
 # If the blog directory is not a directory, exit with error
@@ -16,8 +17,8 @@ fi
 
 # Create the target file, then start compilation
 
-touch $TARGET
-echo "[" > $TARGET
+touch $BUFFER
+echo "[" > $BUFFER
 
 declare -i i=0
 
@@ -30,8 +31,8 @@ function traverse_blogs() {
         if [ -f "$file" ]; then
             echo "$i: $file"
             i+=1
-            cat "$file" | yaml-front-matter >> $TARGET
-            echo "," >> $TARGET
+            cat "$file" | yaml-front-matter >> $BUFFER
+            echo "," >> $BUFFER
         fi
 
         # Traverses directories recursively
@@ -44,18 +45,23 @@ function traverse_blogs() {
 
 traverse_blogs "$blog_directory"
 
-echo "]" >> $TARGET
+echo "]" >> $BUFFER
 
 # Clears up trailing commas, adds formatting
 
-npx prettier --write $TARGET
+npx prettier --write $BUFFER
 
 # Validates the data to check for missing or misaligned metadata
 
-ajv -s "./schemas/blogs-array.schema.json" -d "./src/all-blogs.json" --errors=text
+ajv -s "./schemas/blogs-array.schema.json" -d $BUFFER
 
 if [ $? -ne 0 ]; then
+    rm $BUFFER
     exit 1
 fi
+
+touch $TARGET
+cat $BUFFER > $TARGET
+rm $BUFFER
 
 exit 0
