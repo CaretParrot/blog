@@ -16,7 +16,7 @@ export class BlogEntryElement extends LitElement {
     imageURL: string = "";
 
     @property({ type: String })
-    content: string = "";
+    contentURL: string = "";
 
     @property({ type: Array<String> })
     tags: String[] = [];
@@ -77,12 +77,14 @@ export class BlogEntryElement extends LitElement {
 
     render() {
         return html`
-            <div>
-                ${this.titleTemplate()} ${this.dateTemplate()}
-                ${this.descriptionTemplate()} ${this.tagsTemplate()}
-            </div>
+            <a href=${this.contentURL}>
+                <div>
+                    ${this.titleTemplate()} ${this.dateTemplate()}
+                    ${this.descriptionTemplate()} ${this.tagsTemplate()}
+                </div>
 
-            ${this.imageTemplate()}
+                ${this.imageTemplate()}
+            </a>
         `;
     }
 }

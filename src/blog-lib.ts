@@ -1,8 +1,6 @@
 import { BlogEntryElement } from "./components/blog-entry.ts";
 import { BlogDatabaseElement } from "./components/blog-database.ts";
 import { BlogSearchElement } from "./components/blog-search.ts";
-import { marked } from "marked";
-import DOMPurify from "isomorphic-dompurify";
 
 /**
  * Shape of each blog entry object.
@@ -12,7 +10,7 @@ export type BlogEntry = {
     description: string;
     datePublished: string;
     imageURL: string;
-    __content: string;
+    contentURL: string;
     tags: string[];
 };
 
@@ -151,51 +149,9 @@ function createBlogEntry(blogsJSON: BlogEntry[], i: number): BlogEntryElement {
     newBlog.imageURL = blogsJSON[i].imageURL;
     newBlog.datePublished = new Date(blogsJSON[i].datePublished);
     newBlog.tags = blogsJSON[i].tags;
+    newBlog.contentURL = blogsJSON[i].contentURL;
 
     return newBlog;
-}
-
-/**
- * Creates the default button interaction for each blog post.
- * Blog entries generate content page on click, then deletes the elements when the page is exited.
- *
- * @param database
- * @param blogs
- * @param i
- */
-async function defaultNavigation(
-    database: BlogDatabaseElement,
-    blogs: BlogEntry[],
-    i: number
-): Promise<void> {
-    // Hides the main database and creates the blog post page
-
-    database.style.display = "none";
-    let backButton: HTMLButtonElement = document.createElement("button");
-    let blogPost: HTMLDivElement = document.createElement("div");
-
-    // Fills in the blog content by parsing and sanitizing the Markdown
-
-    blogPost.innerHTML = DOMPurify.sanitize(
-        await marked.parse(blogs[i].__content)
-    );
-
-    // Sets the back button to point back to the database page
-
-    backButton.innerHTML = "Back";
-    backButton.style.cursor = "pointer";
-    backButton.style.fontFamily = "inherit";
-
-    backButton.onclick = () => {
-        backButton.remove();
-        blogPost.remove();
-        database.style.display = "grid";
-    };
-
-    // Adds the elements to the DOM
-
-    document.body.appendChild(backButton);
-    document.body.appendChild(blogPost);
 }
 
 /**
@@ -216,12 +172,6 @@ export async function generateBlogs(
         // Creates a blog entry and adds it to the list
 
         blogElements.push(createBlogEntry(blogs, i));
-
-        // Links the blog entry to the full post
-
-        blogElements[i].onclick = () => {
-            defaultNavigation(database, blogs, i);
-        };
     }
 
     // Sorts the blogs by date published

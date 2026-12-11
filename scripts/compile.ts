@@ -1,5 +1,4 @@
 import * as fs from "fs/promises";
-import { pipeline } from "node:stream/promises";
 import path from "path";
 import yamlFront from "yaml-front-matter";
 import { marked } from "marked";
@@ -9,7 +8,14 @@ import blogSchema from "../schemas/blog-entry.schema.json" with { type: "json" }
 
 const DEFAULT_BLOG_INPUT_DIRECTORY = path.basename("./blogs");
 const HTML_TEMPLATE = path.resolve("./src/template.html");
-const DESTINATION_FOLDER = path.resolve("./src/blog-pages");
+const DESTINATION_FOLDER = path.resolve("./public/blog-pages/");
+const BLOG_DATA = path.resolve("./src/blog-data.json");
+
+type MarkdownData = {
+    json: any;
+    fileName: string;
+    htmlBody: string;
+};
 
 const ajv = new Ajv();
 const validate = ajv.compile(blogSchema);
@@ -18,6 +24,8 @@ let blog_directory = path.basename(
     process.argv[2] || DEFAULT_BLOG_INPUT_DIRECTORY
 );
 
+await fs.mkdir("./public/blog-pages", { recursive: true });
+
 const stats = await fs.stat(blog_directory);
 
 if (!stats.isDirectory()) {
@@ -25,8 +33,25 @@ if (!stats.isDirectory()) {
     process.exit(1);
 }
 
-async function convertMarkdown(path: string) {
-    const content = await fs.readFile(path, { encoding: "utf8" });
+function replacementMap(markdownData: MarkdownData): Map<string, string> {
+    return new Map([
+        ["<body></body>", `<body>${markdownData.htmlBody}</body>`],
+        ["<title>Blog</title>", `<title>${markdownData.json.title}</title>`],
+    ]);
+}
+
+function addContent(htmlDocument: string, markdownData: MarkdownData): string {
+    let result = htmlDocument;
+
+    replacementMap(markdownData).forEach((value, key) => {
+        result = result.replace(key, value);
+    });
+
+    return result;
+}
+
+async function convertMarkdown(inputPath: string) {
+    const content = await fs.readFile(inputPath, { encoding: "utf8" });
     let json = yamlFront.safeLoadFront(content);
 
     if (!validate(json)) {
@@ -36,10 +61,36 @@ async function convertMarkdown(path: string) {
 
     const htmlBody = DOMPurify.sanitize(await marked(json.__content));
 
-    return { json: json, htmlBody: htmlBody };
+    return {
+        json: json,
+        fileName: path.basename(inputPath, path.extname(inputPath)),
+        htmlBody: htmlBody,
+    };
+}
+
+async function copyAndFillTemplate(markdownData: any) {
+    const DESTINATION = path.join(
+        DESTINATION_FOLDER,
+        `${markdownData.fileName}.html`
+    );
+
+    await fs.copyFile(HTML_TEMPLATE, DESTINATION);
+
+    let destinationContents = (
+        await fs.readFile(DESTINATION, {
+            encoding: "utf8",
+        })
+    ).toString();
+
+    destinationContents = addContent(destinationContents, markdownData);
+
+    await fs.writeFile(DESTINATION, destinationContents, {
+        encoding: "utf8",
+    });
 }
 
 let i = 0;
+let markdownMetadataOutput: object[] = [];
 
 async function traverseBlogs(directory: string) {
     const files = await fs.readdir(directory, { withFileTypes: true });
@@ -52,42 +103,20 @@ async function traverseBlogs(directory: string) {
             console.log(`${i}: ${fullPath}`);
 
             const markdownData = await convertMarkdown(fullPath);
+            await copyAndFillTemplate(markdownData);
 
-            const DESTINATION_NAME = path.basename(
-                fullPath,
-                path.extname(fullPath)
-            );
+            let markdownMetadata = markdownData.json as any;
 
-            const DESTINATION = path.join(
-                DESTINATION_FOLDER,
-                `${DESTINATION_NAME}.html`
-            );
+            delete markdownMetadata.__content;
+            markdownMetadata.contentURL = `./public/blog-pages/${markdownData.fileName}.html`;
 
-            await fs.copyFile(HTML_TEMPLATE, DESTINATION);
-
-            let destinationContents = (
-                await fs.readFile(DESTINATION, {
-                    encoding: "utf8",
-                })
-            ).toString();
-
-            destinationContents = destinationContents
-                .replace(
-                    "<body></body>",
-                    `<body>${markdownData.htmlBody}</body>`
-                )
-                .replace(
-                    "<title>Blog</title>",
-                    `<title>${markdownData.json.title}</title>`
-                );
-
-            await fs.writeFile(DESTINATION, destinationContents, {
-                encoding: "utf8",
-            });
-
+            markdownMetadataOutput.push(markdownMetadata);
             i++;
         }
     }
 }
 
 await traverseBlogs(blog_directory);
+await fs.writeFile(BLOG_DATA, JSON.stringify(markdownMetadataOutput), {
+    encoding: "utf8",
+});
