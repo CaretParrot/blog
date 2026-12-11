@@ -1,6 +1,6 @@
-import { BlogEntryElement } from "./components/blog-entry";
-import { BlogDatabaseElement } from "./components/blog-database";
-import { BlogSearchElement } from "./components/blog-search";
+import { BlogEntryElement } from "./components/blog-entry.ts";
+import { BlogDatabaseElement } from "./components/blog-database.ts";
+import { BlogSearchElement } from "./components/blog-search.ts";
 import { marked } from "marked";
 import DOMPurify from "isomorphic-dompurify";
 
