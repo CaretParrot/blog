@@ -1,7 +1,6 @@
 import { BlogEntryElement } from "./components/blog-entry";
 import { BlogDatabaseElement } from "./components/blog-database";
 import { BlogSearchElement } from "./components/blog-search";
-import { type BlogScaffoldConfig } from "./config";
 import { marked } from "marked";
 import DOMPurify from "isomorphic-dompurify";
 
@@ -24,7 +23,7 @@ export type BlogEntry = {
  * @param blogSearch
  * @param blogEntries
  */
-function addSearchListener(
+export function addSearchListener(
     blogSearch: BlogSearchElement,
     blogEntries: BlogEntryElement[]
 ) {
@@ -206,9 +205,8 @@ async function defaultNavigation(
  *
  * @param blogs
  * @param database
- * @returns
  */
-async function generateBlogs(
+export async function generateBlogs(
     blogs: BlogEntry[],
     database: BlogDatabaseElement
 ): Promise<BlogEntryElement[]> {
@@ -235,37 +233,4 @@ async function generateBlogs(
     database.entryCount = blogs.length;
 
     return blogElements;
-}
-
-/**
- * Scaffolds the blog site, using arbitrary input.
- *
- * Does not handle data validation. Please check the this project's README file for data validation 
- * handling.
- */
-export default async function scaffoldBlogSite(
-    blogs: BlogEntry[],
-    blogScaffoldConfig: BlogScaffoldConfig = {
-        searchBar: true,
-    }
-): Promise<BlogDatabaseElement> {
-    let database = document.createElement("blog-database");
-    let searchBar;
-
-    if (blogScaffoldConfig.searchBar) {
-        searchBar = document.createElement("blog-search");
-        database.appendChild(searchBar);
-    }
-
-    let blogElements = await generateBlogs(blogs, database);
-
-    for (let i = 0; i < blogElements.length; i++) {
-        database.appendChild(blogElements[i]);
-    }
-
-    if (blogScaffoldConfig.searchBar && searchBar !== undefined) {
-        addSearchListener(searchBar, blogElements);
-    }
-
-    return database;
 }
