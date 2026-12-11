@@ -1,7 +1,6 @@
 import { BlogEntryElement } from "./components/blog-entry";
 import { BlogDatabaseElement } from "./components/blog-database";
 import { BlogSearchElement } from "./components/blog-search";
-import { type BlogScaffoldConfig } from "./config";
 import { marked } from "marked";
 import DOMPurify from "isomorphic-dompurify";
 
@@ -205,7 +204,6 @@ async function defaultNavigation(
  *
  * @param blogs
  * @param database
- * @returns
  */
 export async function generateBlogs(
     blogs: BlogEntry[],

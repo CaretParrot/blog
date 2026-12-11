@@ -13,7 +13,7 @@ let blogElements = await generateBlogs(blogs, database);
 for (let i = 0; i < blogElements.length; i++) {
     database.appendChild(blogElements[i]);
 }
-    
+
 addSearchListener(searchBar, blogElements);
 
 document.body.appendChild(database);

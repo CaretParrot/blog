@@ -30,9 +30,9 @@ function traverse_blogs() {
     for file in "$directory"/*; do
         if [ -f "$file" ]; then
             echo "$i: $file"
-            i+=1
             cat "$file" | yaml-front-matter >> $BUFFER
             echo "," >> $BUFFER
+            i+=1
         fi
 
         # Traverses directories recursively
