@@ -11,7 +11,7 @@ import * as prettier from "prettier";
 
 const DEFAULT_BLOG_INPUT_DIRECTORY = path.basename("./blogs");
 const HTML_TEMPLATE = path.resolve("./src/template.html");
-const DESTINATION_FOLDER = path.resolve("./blog-pages/");
+const DESTINATION_FOLDER = path.resolve("./public/blog-pages/");
 const BLOG_DATA = path.resolve("./src/blog-data.json");
 
 // Markdown data output
@@ -124,7 +124,7 @@ async function traverseBlogs(directory: string) {
             let markdownMetadata = markdownData.json as any;
 
             delete markdownMetadata.__content;
-            markdownMetadata.contentURL = `./blog-pages/${markdownData.fileName}.html`;
+            markdownMetadata.contentURL = `./public/blog-pages/${markdownData.fileName}.html`;
 
             markdownMetadataOutput.push(markdownMetadata);
             i++;
