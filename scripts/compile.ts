@@ -145,7 +145,7 @@ async function traverseBlogs(directory: string) {
             let markdownMetadata = markdownData.json as any;
 
             delete markdownMetadata.__content;
-            markdownMetadata.contentURL = `./public/blog-pages/${markdownData.fileName}.html`;
+            markdownMetadata.contentURL = `./blog-pages/${markdownData.fileName}.html`;
 
             markdownMetadataOutput.push(markdownMetadata);
             i++;
