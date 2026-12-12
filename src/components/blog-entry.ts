@@ -16,7 +16,7 @@ export class BlogEntryElement extends LitElement {
     imageURL: string = "";
 
     @property({ type: String })
-    content: string = "";
+    contentURL: string = "";
 
     @property({ type: Array<String> })
     tags: String[] = [];
@@ -40,8 +40,25 @@ export class BlogEntryElement extends LitElement {
 
         div div {
             display: flex;
+            gap: var(--base-unit);
             padding: 0;
             margin: 0;
+        }
+
+        a {
+            display: grid;
+            grid: auto / 5fr 1fr;
+            cursor: pointer;
+            padding: var(--base-unit);
+            background-color: var(--container);
+            gap: var(--base-unit);
+            align-items: center;
+            border-radius: var(--base-unit);
+        }
+
+        * {
+            text-decoration: none;
+            color: var(--text);
         }
     `;
 
@@ -77,12 +94,14 @@ export class BlogEntryElement extends LitElement {
 
     render() {
         return html`
-            <div>
-                ${this.titleTemplate()} ${this.dateTemplate()}
-                ${this.descriptionTemplate()} ${this.tagsTemplate()}
-            </div>
+            <a href=${this.contentURL}>
+                <div>
+                    ${this.titleTemplate()} ${this.dateTemplate()}
+                    ${this.descriptionTemplate()} ${this.tagsTemplate()}
+                </div>
 
-            ${this.imageTemplate()}
+                ${this.imageTemplate()}
+            </a>
         `;
     }
 }

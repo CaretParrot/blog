@@ -30,22 +30,13 @@ blog-database {
     gap: var(--base-unit);
 }
 
-blog-entry {
-    display: grid;
-    grid: auto / 5fr 1fr;
-    cursor: pointer;
-    padding: var(--base-unit);
-    background-color: var(--container);
-    gap: var(--base-unit);
-    align-items: center;
-}
-
 blog-search {
     background-color: var(--container);
     display: flex;
     flex-flow: row wrap;
     justify-content: center;
-    gap: 0;
+    padding: var(--base-unit);
+    gap: var(--base-unit);
 }
 
 em {
