@@ -1,0 +1,17 @@
+body {
+    
+}
+
+html {
+    background-color: var(--background);
+}
+
+body {
+    width: 80%;
+    background-color: var(--container);
+    display: grid;
+    grid: auto / 1fr;
+    gap: var(--base-unit);
+    margin: var(--base-unit) auto;
+    border-radius: var(--base-unit);
+}

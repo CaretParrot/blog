@@ -40,8 +40,25 @@ export class BlogEntryElement extends LitElement {
 
         div div {
             display: flex;
+            gap: var(--base-unit);
             padding: 0;
             margin: 0;
+        }
+
+        a {
+            display: grid;
+            grid: auto / 5fr 1fr;
+            cursor: pointer;
+            padding: var(--base-unit);
+            background-color: var(--container);
+            gap: var(--base-unit);
+            align-items: center;
+            border-radius: var(--base-unit);
+        }
+
+        * {
+            text-decoration: none;
+            color: var(--text);
         }
     `;
 

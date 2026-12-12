@@ -5,11 +5,16 @@ import { marked } from "marked";
 import DOMPurify from "isomorphic-dompurify";
 import Ajv from "ajv";
 import blogSchema from "../schemas/blog-entry.schema.json" with { type: "json" };
+import * as prettier from "prettier";
+
+// Default directories and file locations
 
 const DEFAULT_BLOG_INPUT_DIRECTORY = path.basename("./blogs");
 const HTML_TEMPLATE = path.resolve("./src/template.html");
-const DESTINATION_FOLDER = path.resolve("./public/blog-pages/");
+const DESTINATION_FOLDER = path.resolve("./blog-pages/");
 const BLOG_DATA = path.resolve("./src/blog-data.json");
+
+// Markdown data output
 
 type MarkdownData = {
     json: any;
@@ -17,14 +22,20 @@ type MarkdownData = {
     htmlBody: string;
 };
 
+// Compile blog schema
+
 const ajv = new Ajv();
 const validate = ajv.compile(blogSchema);
+
+// Accepts directory from command line
 
 let blog_directory = path.basename(
     process.argv[2] || DEFAULT_BLOG_INPUT_DIRECTORY
 );
 
-await fs.mkdir("./public/blog-pages", { recursive: true });
+// Creates the destination folder if it is not available
+
+await fs.mkdir(DESTINATION_FOLDER, { recursive: true });
 
 const stats = await fs.stat(blog_directory);
 
@@ -83,6 +94,11 @@ async function copyAndFillTemplate(markdownData: any) {
     ).toString();
 
     destinationContents = addContent(destinationContents, markdownData);
+    destinationContents = await prettier.format(destinationContents, {
+        parser: "html",
+        tabWidth: 4,
+        semi: true,
+    });
 
     await fs.writeFile(DESTINATION, destinationContents, {
         encoding: "utf8",
@@ -108,7 +124,7 @@ async function traverseBlogs(directory: string) {
             let markdownMetadata = markdownData.json as any;
 
             delete markdownMetadata.__content;
-            markdownMetadata.contentURL = `./public/blog-pages/${markdownData.fileName}.html`;
+            markdownMetadata.contentURL = `./blog-pages/${markdownData.fileName}.html`;
 
             markdownMetadataOutput.push(markdownMetadata);
             i++;
@@ -117,6 +133,12 @@ async function traverseBlogs(directory: string) {
 }
 
 await traverseBlogs(blog_directory);
-await fs.writeFile(BLOG_DATA, JSON.stringify(markdownMetadataOutput), {
+
+let prettierfiedMarkdownMetadataOutput = await prettier.format(
+    JSON.stringify(markdownMetadataOutput),
+    { tabWidth: 4, semi: true, parser: "json" }
+);
+
+await fs.writeFile(BLOG_DATA, prettierfiedMarkdownMetadataOutput, {
     encoding: "utf8",
 });
