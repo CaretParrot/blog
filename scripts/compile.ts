@@ -58,8 +58,8 @@ function replacementMap(markdownData: MarkdownData): Map<string, string> {
         ["<body></body>", `<body>${markdownData.htmlBody}</body>`],
         ["<title>Blog</title>", `<title>${markdownData.json.title}</title>`],
         [
-            `<meta name="description">`,
-            `<meta name="description" content="${markdownData.json.description}">`,
+            `<meta name="description" />`,
+            `<meta name="description" content="${markdownData.json.description}" />`,
         ],
     ]);
 }
@@ -140,6 +140,10 @@ async function traverseBlogs(directory: string) {
         if (file.isDirectory()) {
             traverseBlogs(fullPath);
         } else {
+            if (path.extname(file.name) !== ".md") {
+                continue;
+            }
+
             console.log(`${i}: ${fullPath}`);
 
             const markdownData = await convertMarkdown(fullPath);
@@ -168,3 +172,7 @@ let prettierfiedMarkdownMetadataOutput = await prettier.format(
 await fs.writeFile(BLOG_DATA, prettierfiedMarkdownMetadataOutput, {
     encoding: "utf8",
 });
+
+if (i === 0) {
+    console.log("No files detected.");
+}
