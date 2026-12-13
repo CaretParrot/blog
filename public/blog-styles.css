@@ -1,7 +1,3 @@
-body {
-    
-}
-
 html {
     background-color: var(--background);
 }
@@ -14,4 +10,12 @@ body {
     gap: var(--base-unit);
     margin: var(--base-unit) auto;
     border-radius: var(--base-unit);
+}
+
+em {
+    font-style: italic;
+}
+
+strong {
+    font-weight: bold;
 }

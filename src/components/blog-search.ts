@@ -84,14 +84,10 @@ export class BlogSearchElement extends LitElement {
         return html`<label>Results: ${this.resultsCount}</label>`;
     }
 
-    filterButtonTemplate() {
-        return html`<input value="Filter" type="submit" />`;
-    }
-
     render() {
         return html`
             ${this.inputTemplate()} ${this.dateRangeTemplate()}
-            ${this.filterButtonTemplate()} ${this.resultsCountTemplate()}
+            ${this.resultsCountTemplate()}
         `;
     }
 }

@@ -45,23 +45,10 @@ It's recommended to fill out this metadata for the best experience in viewing po
 
 # Compilation
 
-blog.js has a compilation step to allow for metadata validation and for easier loading into the HTML.
-
-> **IMPORTANT**: As of the latest version, compilation is done through a bash script. If your operating system does not use bash for its terminal, make sure to use a bash-supported terminal.
-
-> If you are editing your blogs in VS Code, you can open the built-in terminal and open a terminal session in Git Bash. This should allow you to execute the bash script correctly. Executing the bash script on a terminal that does not support Bash may cause unintended behavior.
-
-Compilation involves...
-
-- Parsing each Markdown file from the "blogs" folder into JSON objects, which contain the main content and metadata.
-- Aggregating all JSON objects into a single file, "all-blogs.json".
-- Applying Prettier to format the file.
-- Validating the metadata of all Markdown files through ajv. This ensures that metadata required for the blog database viewer is present.
-
-To compile your blogs, run the following command **in the root directory of your repository**...
+blog.js has a compilation step to allow for metadata validation and for easier loading into the HTML. To compile your blogs, run the following command **in the root directory of your repository**...
 
 ```bash
-bash scripts/compile.bash [blog-directory]
+node scripts/compile.ts [blog-directory]
 ```
 
 Executing the command with no arguments compiles all files from the "blogs" directory in the root of the repository. You can also pass in a path to a different folder if you want to keep your blogs elsewhere.
@@ -77,6 +64,10 @@ npm run dev
 ```
 
 Open the link to view the document. You can also do this to test any CSS styling that you may have added.
+
+# Styling
+
+[index.css](index.css) contains styling for the blog search page. If you want to style individual blog posts, look to [blog-styles.css](./public/blog-styles.css).
 
 # Publishing
 

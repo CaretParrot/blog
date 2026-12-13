@@ -6,6 +6,7 @@ import DOMPurify from "isomorphic-dompurify";
 import Ajv from "ajv";
 import blogSchema from "../schemas/blog-entry.schema.json" with { type: "json" };
 import * as prettier from "prettier";
+import { type BlogEntry } from "../src/blog-entry.ts";
 
 // Default directories and file locations
 
@@ -17,7 +18,7 @@ const BLOG_DATA = path.resolve("./src/blog-data.json");
 // Markdown data output
 
 type MarkdownData = {
-    json: any;
+    json: BlogEntry;
     fileName: string;
     htmlBody: string;
 };
@@ -25,7 +26,7 @@ type MarkdownData = {
 // Compile blog schema
 
 const ajv = new Ajv();
-const validate = ajv.compile(blogSchema);
+const validate = ajv.compile<BlogEntry>(blogSchema);
 
 // Accepts directory from command line
 
@@ -37,6 +38,8 @@ let blog_directory = path.basename(
 
 await fs.mkdir(DESTINATION_FOLDER, { recursive: true });
 
+// Checks if the blog directory is a directory
+
 const stats = await fs.stat(blog_directory);
 
 if (!stats.isDirectory()) {
@@ -44,24 +47,30 @@ if (!stats.isDirectory()) {
     process.exit(1);
 }
 
+/**
+ * Returns a map used to replace elements in the template with the corresponding content.
+ *
+ * @param markdownData The markdown data, expressed as the json, fileName, and htmlBody
+ * @returns
+ */
 function replacementMap(markdownData: MarkdownData): Map<string, string> {
     return new Map([
         ["<body></body>", `<body>${markdownData.htmlBody}</body>`],
         ["<title>Blog</title>", `<title>${markdownData.json.title}</title>`],
+        [
+            `<meta name="description">`,
+            `<meta name="description" content="${markdownData.json.description}">`,
+        ],
     ]);
 }
 
-function addContent(htmlDocument: string, markdownData: MarkdownData): string {
-    let result = htmlDocument;
-
-    replacementMap(markdownData).forEach((value, key) => {
-        result = result.replace(key, value);
-    });
-
-    return result;
-}
-
-async function convertMarkdown(inputPath: string) {
+/**
+ * Converts the Markdown, returning the metadata json, the fileName, and the HTML result.
+ *
+ * @param inputPath The file containing the Markdown to convert.
+ * @returns
+ */
+async function convertMarkdown(inputPath: string): Promise<MarkdownData> {
     const content = await fs.readFile(inputPath, { encoding: "utf8" });
     let json = yamlFront.safeLoadFront(content);
 
@@ -76,10 +85,16 @@ async function convertMarkdown(inputPath: string) {
         json: json,
         fileName: path.basename(inputPath, path.extname(inputPath)),
         htmlBody: htmlBody,
-    };
+    } as MarkdownData;
 }
 
-async function copyAndFillTemplate(markdownData: any) {
+/**
+ * Copies the template into the public folder, replacing templates in the HTML with the
+ * cooresponding content. Automatically applies Prettier formatting.
+ *
+ * @param markdownData The markdown data used to generate the new HTML file and populate it.
+ */
+async function copyAndFillTemplate(markdownData: MarkdownData) {
     const DESTINATION = path.join(
         DESTINATION_FOLDER,
         `${markdownData.fileName}.html`
@@ -87,13 +102,14 @@ async function copyAndFillTemplate(markdownData: any) {
 
     await fs.copyFile(HTML_TEMPLATE, DESTINATION);
 
-    let destinationContents = (
-        await fs.readFile(DESTINATION, {
-            encoding: "utf8",
-        })
-    ).toString();
+    let destinationContents = await fs.readFile(DESTINATION, {
+        encoding: "utf8",
+    });
 
-    destinationContents = addContent(destinationContents, markdownData);
+    replacementMap(markdownData).forEach((value, key) => {
+        destinationContents = destinationContents.replace(key, value);
+    });
+
     destinationContents = await prettier.format(destinationContents, {
         parser: "html",
         tabWidth: 4,
@@ -108,11 +124,19 @@ async function copyAndFillTemplate(markdownData: any) {
 let i = 0;
 let markdownMetadataOutput: object[] = [];
 
+/**
+ * Recursively traverses the input directory. Converts any Markdown files and writes the output to
+ * the public folder. Cleans the metadata and pushes it into an array to be written, supplying the
+ * homepage with the correct information.
+ *
+ * @param directory Directory to start traversal from.
+ */
 async function traverseBlogs(directory: string) {
     const files = await fs.readdir(directory, { withFileTypes: true });
 
     for (const file of files) {
         const fullPath = path.join(directory, file.name);
+
         if (file.isDirectory()) {
             traverseBlogs(fullPath);
         } else {
@@ -121,10 +145,10 @@ async function traverseBlogs(directory: string) {
             const markdownData = await convertMarkdown(fullPath);
             await copyAndFillTemplate(markdownData);
 
-            let markdownMetadata = markdownData.json as any;
+            let markdownMetadata = markdownData.json;
 
             delete markdownMetadata.__content;
-            markdownMetadata.contentURL = `./public/blog-pages/${markdownData.fileName}.html`;
+            markdownMetadata.contentURL = `./blog-pages/${markdownData.fileName}.html`;
 
             markdownMetadataOutput.push(markdownMetadata);
             i++;
@@ -133,6 +157,8 @@ async function traverseBlogs(directory: string) {
 }
 
 await traverseBlogs(blog_directory);
+
+// Adds prettier to the JSON metatadata.
 
 let prettierfiedMarkdownMetadataOutput = await prettier.format(
     JSON.stringify(markdownMetadataOutput),
