@@ -7,6 +7,7 @@ import Ajv from "ajv";
 import blogSchema from "../schemas/blog-entry.schema.json" with { type: "json" };
 import * as prettier from "prettier";
 import { type BlogEntry } from "../src/blog-entry.ts";
+import { type BlogMetadata } from "../src/blog-entry.ts";
 
 // Default directories and file locations
 
@@ -18,7 +19,7 @@ const BLOG_DATA = path.resolve("./src/blog-data.json");
 // Markdown data output
 
 type MarkdownData = {
-    json: BlogEntry;
+    json: BlogMetadata;
     fileName: string;
     htmlBody: string;
 };
@@ -26,7 +27,7 @@ type MarkdownData = {
 // Compile blog schema
 
 const ajv = new Ajv();
-const validate = ajv.compile<BlogEntry>(blogSchema);
+const validate = ajv.compile<BlogMetadata>(blogSchema);
 
 // Accepts directory from command line
 
@@ -34,13 +35,22 @@ let blog_directory = path.basename(
     process.argv[2] || DEFAULT_BLOG_INPUT_DIRECTORY
 );
 
-// Creates the destination folder if it is not available
+// Clears the destination folder if it is available
 
+let stats;
+
+try {
+    stats = await fs.stat(DESTINATION_FOLDER);
+} catch (error) {
+    throw `${DESTINATION_FOLDER} does not exist.`;
+}
+
+await fs.rm(DESTINATION_FOLDER, { recursive: true, force: true });
 await fs.mkdir(DESTINATION_FOLDER, { recursive: true });
 
 // Checks if the blog directory is a directory
 
-const stats = await fs.stat(blog_directory);
+stats = await fs.stat(blog_directory);
 
 if (!stats.isDirectory()) {
     console.log(`${blog_directory} is not a directory.`);
@@ -58,8 +68,8 @@ function replacementMap(markdownData: MarkdownData): Map<string, string> {
         ["<body></body>", `<body>${markdownData.htmlBody}</body>`],
         ["<title>Blog</title>", `<title>${markdownData.json.title}</title>`],
         [
-            `<meta name="description">`,
-            `<meta name="description" content="${markdownData.json.description}">`,
+            `<meta name="description" />`,
+            `<meta name="description" content="${markdownData.json.description}" />`,
         ],
     ]);
 }
@@ -94,7 +104,7 @@ async function convertMarkdown(inputPath: string): Promise<MarkdownData> {
  *
  * @param markdownData The markdown data used to generate the new HTML file and populate it.
  */
-async function copyAndFillTemplate(markdownData: MarkdownData) {
+async function createHTML(markdownData: MarkdownData) {
     const DESTINATION = path.join(
         DESTINATION_FOLDER,
         `${markdownData.fileName}.html`
@@ -122,7 +132,7 @@ async function copyAndFillTemplate(markdownData: MarkdownData) {
 }
 
 let i = 0;
-let markdownMetadataOutput: object[] = [];
+let markdownMetadataOutput: BlogEntry[] = [];
 
 /**
  * Recursively traverses the input directory. Converts any Markdown files and writes the output to
@@ -140,17 +150,21 @@ async function traverseBlogs(directory: string) {
         if (file.isDirectory()) {
             traverseBlogs(fullPath);
         } else {
+            if (path.extname(file.name) !== ".md") {
+                continue;
+            }
+
             console.log(`${i}: ${fullPath}`);
 
             const markdownData = await convertMarkdown(fullPath);
-            await copyAndFillTemplate(markdownData);
+            await createHTML(markdownData);
 
-            let markdownMetadata = markdownData.json;
+            let markdownMetadata = markdownData.json as any;
 
             delete markdownMetadata.__content;
             markdownMetadata.contentURL = `./blog-pages/${markdownData.fileName}.html`;
 
-            markdownMetadataOutput.push(markdownMetadata);
+            markdownMetadataOutput.push(markdownMetadata as BlogEntry);
             i++;
         }
     }
@@ -168,3 +182,7 @@ let prettierfiedMarkdownMetadataOutput = await prettier.format(
 await fs.writeFile(BLOG_DATA, prettierfiedMarkdownMetadataOutput, {
     encoding: "utf8",
 });
+
+if (i === 0) {
+    console.log("No files detected.");
+}

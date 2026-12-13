@@ -1,3 +1,11 @@
+* {
+    box-sizing: border-box;
+}
+
+body * {
+    gap: var(--base-unit);
+}
+
 html {
     background-color: var(--background);
 }
@@ -7,8 +15,8 @@ body {
     background-color: var(--container);
     display: grid;
     grid: auto / 1fr;
-    gap: var(--base-unit);
     margin: var(--base-unit) auto;
+    gap: var(--base-unit);
     border-radius: var(--base-unit);
 }
 
@@ -18,4 +26,12 @@ em {
 
 strong {
     font-weight: bold;
+}
+
+@media (orientation: portrait) {
+    body {
+        width: 100%;
+        gap: var(--base-unit);
+        margin: 0;
+    }
 }

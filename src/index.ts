@@ -1,4 +1,4 @@
-import { generateBlogs, addSearchListener } from "./blog-lib";
+import { generateBlogs, addSearchListener, createBufferDialog } from "./blog-lib";
 import blogData from "./blog-data.json" with { type: "json" };
 
 // Scaffolds the blog site with no custom settings
@@ -8,12 +8,16 @@ let searchBar = document.createElement("blog-search");
 
 database.appendChild(searchBar);
 
-let blogElements = await generateBlogs(blogData, database);
+let blogElements = generateBlogs(blogData, database);
 
 for (let i = 0; i < blogElements.length; i++) {
     database.appendChild(blogElements[i]);
 }
 
-addSearchListener(searchBar, blogElements);
+let bufferDialog = createBufferDialog();
+
+document.body.appendChild(bufferDialog);
+
+addSearchListener(searchBar, blogElements, bufferDialog);
 
 document.body.appendChild(database);

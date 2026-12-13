@@ -12,18 +12,19 @@ import { type BlogEntry } from "./blog-entry.ts";
  */
 export function addSearchListener(
     blogSearch: BlogSearchElement,
-    blogEntries: BlogEntryElement[]
+    blogEntries: BlogEntryElement[],
+    bufferDialog: HTMLDialogElement
 ) {
     blogSearch.minDate = blogEntries[blogEntries.length - 1].datePublished;
     blogSearch.maxDate = blogEntries[0].datePublished;
     blogSearch.startDate = blogSearch.minDate;
     blogSearch.endDate = blogSearch.maxDate;
 
-    blogSearch.resultsCount = applyFilters(blogSearch, blogEntries);
+    blogSearch.resultsCount = applyFilters(blogSearch, blogEntries, bufferDialog);
 
     blogSearch.oninput = () => {
         console.log(blogSearch.startDate, blogSearch.endDate);
-        blogSearch.resultsCount = applyFilters(blogSearch, blogEntries);
+        blogSearch.resultsCount = applyFilters(blogSearch, blogEntries, bufferDialog);
     };
 }
 
@@ -38,9 +39,12 @@ export function addSearchListener(
  */
 function applyFilters(
     blogSearch: BlogSearchElement,
-    blogEntries: BlogEntryElement[]
+    blogEntries: BlogEntryElement[],
+    bufferDialog: HTMLDialogElement
 ): number {
     let finalResultsCount = 0;
+
+    bufferDialog.showModal();
 
     for (let i = 0; i < blogEntries.length; i++) {
         if (
@@ -57,6 +61,8 @@ function applyFilters(
             blogEntries[i].style.display = "none";
         }
     }
+    
+    bufferDialog.close();
 
     return finalResultsCount;
 }
@@ -106,9 +112,17 @@ function createBlogEntry(blogsJSON: BlogEntry[], i: number): BlogEntryElement {
     newBlog.imageURL = blogsJSON[i].imageURL;
     newBlog.datePublished = new Date(blogsJSON[i].datePublished);
     newBlog.tags = blogsJSON[i].tags;
-    newBlog.contentURL = blogsJSON[i].contentURL || "";
+    newBlog.contentURL = blogsJSON[i].contentURL;
 
     return newBlog;
+}
+
+export function createBufferDialog(): HTMLDialogElement {
+    let bufferDialog = document.createElement("dialog");
+
+    bufferDialog.innerHTML = "Processing query...";
+
+    return bufferDialog;
 }
 
 /**
