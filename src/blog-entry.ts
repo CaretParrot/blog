@@ -6,7 +6,15 @@ export type BlogEntry = {
     description: string;
     datePublished: string;
     imageURL: string;
-    contentURL?: string;
-    __content?: string;
+    contentURL: string;
     tags: string[];
 };
+
+export type BlogMetadata = {
+    title: string;
+    description: string;
+    datePublished: string;
+    imageURL: string;
+    __content: string;
+    tags: string[];
+}

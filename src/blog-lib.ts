@@ -106,7 +106,7 @@ function createBlogEntry(blogsJSON: BlogEntry[], i: number): BlogEntryElement {
     newBlog.imageURL = blogsJSON[i].imageURL;
     newBlog.datePublished = new Date(blogsJSON[i].datePublished);
     newBlog.tags = blogsJSON[i].tags;
-    newBlog.contentURL = blogsJSON[i].contentURL || "";
+    newBlog.contentURL = blogsJSON[i].contentURL;
 
     return newBlog;
 }
