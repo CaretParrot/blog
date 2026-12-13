@@ -1,40 +1,30 @@
 import { BlogEntryElement } from "./components/blog-entry.ts";
 import { BlogDatabaseElement } from "./components/blog-database.ts";
 import { BlogSearchElement } from "./components/blog-search.ts";
-
-/**
- * Shape of each blog entry object.
- */
-export type BlogEntry = {
-    title: string;
-    description: string;
-    datePublished: string;
-    imageURL: string;
-    contentURL: string;
-    tags: string[];
-};
+import { type BlogEntry } from "./blog-entry.ts";
 
 /**
  * Adds an event listener to a search bar to filter for blog entries.
  * Sets up the search range limit for the blog search entries.
  *
- * @param blogSearch
- * @param blogEntries
+ * @param blogSearch The blog search element to apply the search listener.
+ * @param blogEntries The list of blog entries to filter.
  */
 export function addSearchListener(
     blogSearch: BlogSearchElement,
     blogEntries: BlogEntryElement[]
 ) {
-    blogSearch.resultsCount = blogEntries.length;
-
-    blogSearch.oninput = () => {
-        blogSearch.resultsCount = applyFilters(blogEntries, blogSearch);
-    };
-
     blogSearch.minDate = blogEntries[blogEntries.length - 1].datePublished;
     blogSearch.maxDate = blogEntries[0].datePublished;
     blogSearch.startDate = blogSearch.minDate;
     blogSearch.endDate = blogSearch.maxDate;
+
+    blogSearch.resultsCount = applyFilters(blogSearch, blogEntries);
+
+    blogSearch.oninput = () => {
+        console.log(blogSearch.startDate, blogSearch.endDate);
+        blogSearch.resultsCount = applyFilters(blogSearch, blogEntries);
+    };
 }
 
 /**
@@ -42,94 +32,61 @@ export function addSearchListener(
  * This includes a string match and a date range match.
  * Date range match will not run if either date is invalid.
  *
- * @param blogEntries
- * @param blogSearch
+ * @param blogSearch The blog search element to apply filters to.
+ * @param blogEntries The list of blog entries to apply filters to.
  * @returns
  */
 function applyFilters(
-    blogEntries: BlogEntryElement[],
-    blogSearch: BlogSearchElement
+    blogSearch: BlogSearchElement,
+    blogEntries: BlogEntryElement[]
 ): number {
     let finalResultsCount = 0;
 
-    finalResultsCount = dateRangeQuery(
-        blogEntries,
-        blogSearch.startDate,
-        blogSearch.endDate
-    );
-
-    finalResultsCount = searchQuery(blogEntries, blogSearch.query);
+    for (let i = 0; i < blogEntries.length; i++) {
+        if (
+            containsQuery(blogEntries[i], blogSearch.query, false) &&
+            isInDateRange(
+                blogEntries[i],
+                blogSearch.startDate,
+                blogSearch.endDate
+            )
+        ) {
+            blogEntries[i].style.display = "grid";
+            finalResultsCount++;
+        } else {
+            blogEntries[i].style.display = "none";
+        }
+    }
 
     return finalResultsCount;
 }
 
-/**
- * Loops through all blog entries, showing only ones that match the search query.
- *
- * @param blogEntries
- * @param query
- * @param caseSensitive
- * @returns
- */
-function searchQuery(
-    blogEntries: BlogEntryElement[],
+function containsQuery(
+    blogEntry: BlogEntryElement,
     query: string,
     caseSensitive: boolean = false
-): number {
-    let filteredResultsCount = 0;
-
-    for (let i = 0; i < blogEntries.length; i++) {
-        if (
-            (caseSensitive &&
-                (blogEntries[i].title.includes(query) ||
-                    blogEntries[i].description.includes(query))) ||
-            (!caseSensitive &&
-                (blogEntries[i].title
+): boolean {
+    return (
+        (caseSensitive &&
+            (blogEntry.title.includes(query) ||
+                blogEntry.description.includes(query))) ||
+        (!caseSensitive &&
+            (blogEntry.title.toLowerCase().includes(query.toLowerCase()) ||
+                blogEntry.description
                     .toLowerCase()
-                    .includes(query.toLowerCase()) ||
-                    blogEntries[i].description
-                        .toLowerCase()
-                        .includes(query.toLowerCase())))
-        ) {
-            blogEntries[i].style.display = "grid";
-            filteredResultsCount++;
-        } else {
-            blogEntries[i].style.display = "none";
-        }
-    }
-
-    return filteredResultsCount;
+                    .includes(query.toLowerCase())))
+    );
 }
 
-/**
- * Loops through all blog entries, showing only the ones that fall within the date range.
- * Stacks upon previous filters.
- *
- * @param blogEntries
- * @param startDate
- * @param endDate
- * @returns
- */
-function dateRangeQuery(
-    blogEntries: BlogEntryElement[],
+function isInDateRange(
+    blogEntry: BlogEntryElement,
     startDate: Date,
     endDate: Date
-): number {
-    let filteredResultsCount = 0;
-
-    for (let i = 0; i < blogEntries.length; i++) {
-        if (
-            blogEntries[i].datePublished >= startDate &&
-            blogEntries[i].datePublished <= endDate
-        ) {
-            blogEntries[i].style.display = "grid";
-            filteredResultsCount++;
-        } else {
-            blogEntries[i].style.display = "none";
-        }
-    }
-
-    return filteredResultsCount;
+): boolean {
+    return (
+        blogEntry.datePublished.getUTCDate() >= startDate.getUTCDate() &&
+        blogEntry.datePublished.getUTCDate() <= endDate.getUTCDate()
+    );
 }
 
 /**
@@ -142,14 +99,14 @@ function dateRangeQuery(
  * @returns
  */
 function createBlogEntry(blogsJSON: BlogEntry[], i: number): BlogEntryElement {
-    let newBlog: BlogEntryElement = document.createElement("blog-entry");
+    let newBlog = document.createElement("blog-entry");
 
     newBlog.title = blogsJSON[i].title;
     newBlog.description = blogsJSON[i].description;
     newBlog.imageURL = blogsJSON[i].imageURL;
     newBlog.datePublished = new Date(blogsJSON[i].datePublished);
     newBlog.tags = blogsJSON[i].tags;
-    newBlog.contentURL = blogsJSON[i].contentURL;
+    newBlog.contentURL = blogsJSON[i].contentURL || "";
 
     return newBlog;
 }
@@ -162,10 +119,10 @@ function createBlogEntry(blogsJSON: BlogEntry[], i: number): BlogEntryElement {
  * @param blogs
  * @param database
  */
-export async function generateBlogs(
+export function generateBlogs(
     blogs: BlogEntry[],
     database: BlogDatabaseElement
-): Promise<BlogEntryElement[]> {
+): BlogEntryElement[] {
     let blogElements: BlogEntryElement[] = [];
 
     for (let i = 0; i < blogs.length; i++) {

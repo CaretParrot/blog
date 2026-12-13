@@ -8,18 +8,13 @@
         "description": { "type": "string" },
         "datePublished": { "type": "string" },
         "imageURL": { "type": "string" },
+        "contentURL": { "type": "string" },
         "__content": { "type": "string" },
         "tags": {
             "type": "array",
             "items": { "type": "string" }
         }
     },
-    "required": [
-        "title",
-        "description",
-        "datePublished",
-        "imageURL",
-        "__content"
-    ],
+    "required": ["title", "description", "datePublished", "imageURL", "tags"],
     "additionalProperties": false
 }

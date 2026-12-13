@@ -11,3 +11,11 @@ body {
     margin: var(--base-unit) auto;
     border-radius: var(--base-unit);
 }
+
+em {
+    font-style: italic;
+}
+
+strong {
+    font-weight: bold;
+}
