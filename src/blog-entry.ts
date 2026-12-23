@@ -17,4 +17,4 @@ export type BlogMetadata = {
     imageURL: string;
     __content: string;
     tags: string[];
-}
+};

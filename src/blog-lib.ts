@@ -20,11 +20,18 @@ export function addSearchListener(
     blogSearch.startDate = blogSearch.minDate;
     blogSearch.endDate = blogSearch.maxDate;
 
-    blogSearch.resultsCount = applyFilters(blogSearch, blogEntries, bufferDialog);
+    blogSearch.resultsCount = applyFilters(
+        blogSearch,
+        blogEntries,
+        bufferDialog
+    );
 
     blogSearch.oninput = () => {
-        console.log(blogSearch.startDate, blogSearch.endDate);
-        blogSearch.resultsCount = applyFilters(blogSearch, blogEntries, bufferDialog);
+        blogSearch.resultsCount = applyFilters(
+            blogSearch,
+            blogEntries,
+            bufferDialog
+        );
     };
 }
 
@@ -61,7 +68,7 @@ function applyFilters(
             blogEntries[i].style.display = "none";
         }
     }
-    
+
     bufferDialog.close();
 
     return finalResultsCount;

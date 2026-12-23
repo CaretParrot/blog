@@ -1,4 +1,8 @@
-import { generateBlogs, addSearchListener, createBufferDialog } from "./blog-lib";
+import {
+    generateBlogs,
+    addSearchListener,
+    createBufferDialog,
+} from "./blog-lib";
 import blogData from "./blog-data.json" with { type: "json" };
 
 // Scaffolds the blog site with no custom settings
