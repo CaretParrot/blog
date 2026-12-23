@@ -63,8 +63,8 @@ const footerHTML = await fs.readFile(FOOTER_TEMPLATE, { encoding: "utf8" });
 function replacementMap(markdownData: MarkdownData): Map<string, string> {
     return new Map([
         [
-            "<body><header></header><footer></footer></body>",
-            `<body><a href="../../" style="text-decoration: none;">&lt--</a><header></header>${markdownData.htmlBody}<footer></footer></body>`,
+            "<body></body>",
+            `<body><button onclick="window.history.back();" style="text-decoration: none; background-color: var(--background);">&lt--</button><header></header>${markdownData.htmlBody}<footer></footer></body>`,
         ],
         ["<title>Blog</title>", `<title>${markdownData.json.title}</title>`],
         [
