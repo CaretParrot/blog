@@ -9,7 +9,9 @@
         "preview": "vite preview",
         "compile": "tsc && node --trace-deprecation dist/src/app.js",
         "test": "vitest",
-        "test:browser": "vitest --config=vitest.browser.config.ts"
+        "test:browser": "vitest --config=vitest.browser.config.ts",
+        "compile-blogs": "node scripts/compile.ts",
+        "clear-blogs": "node scripts/clear.ts"
     },
     "dependencies": {
         "ajv": "^8.20.0",

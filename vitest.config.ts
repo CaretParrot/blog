@@ -3,10 +3,10 @@ import { playwright } from "@vitest/browser-playwright";
 
 export default defineConfig({
     test: {
+        setupFiles: ["./setup-file.ts", "./src/index.ts"],
         browser: {
-            provider: playwright(),
             enabled: true,
-            // at least one instance is required
+            provider: playwright(),
             instances: [{ browser: "chromium" }],
         },
     },

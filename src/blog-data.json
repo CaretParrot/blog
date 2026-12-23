@@ -2,9 +2,9 @@
     {
         "title": "New system for blog entries!",
         "datePublished": "November 21, 2026",
-        "description": "You can now use MarkDown syntax to write blogs!",
+        "description": "You can now use Markdown syntax to write blogs!",
         "imageURL": "https://caretparrot.github.io/papaya-salad/Profile%20Picture.png",
-        "tags": ["first-post", "blogging"],
+        "tags": ["first-post"],
         "contentURL": "./blog-pages/11_21_26.html"
     },
     {
