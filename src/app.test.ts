@@ -1,6 +1,6 @@
 import { page } from "vitest/browser";
-import { test, expect, describe, beforeEach } from "vitest";
-import { html, css, render } from "lit";
+import { test, expect, describe } from "vitest";
+import { render } from "lit";
 
 test("dummy", () => {
     expect(true);
